@@ -1,8 +1,13 @@
 from task_manager.task_utils import (
     add_task,
-    mark_task_as_complete,
-    view_pending_tasks,
-    calculate_progress
+    mark_task_complete,
+    get_pending_tasks,
+    get_completed_tasks
+)
+
+from task_manager.validation import (
+    validate_task_name,
+    validate_task_id
 )
 
 
@@ -10,56 +15,57 @@ def main():
     tasks = []
 
     while True:
-        print("\nTask Management System")
+        print("\n--- TASK MANAGER ---")
         print("1. Add Task")
         print("2. Mark Task as Complete")
         print("3. View Pending Tasks")
-        print("4. View Progress")
+        print("4. View Completed Tasks")
         print("5. Exit")
 
-        choice = input("Enter your choice (1-5): ")
+        choice = input("Enter choice: ")
 
-        if not choice.isdigit():
-            print("Invalid input")
-            continue
+        if choice == "1":
+            name = input("Enter task name: ")
 
-        choice = int(choice)
+            if validate_task_name(name):
+                print(add_task(tasks, name))
+            else:
+                print("Invalid task name")
 
-        if choice == 1:
-            title = input("Enter task title: ")
-            description = input("Enter task description: ")
-            due_date = input("Enter due date (YYYY-MM-DD): ")
-
-            result = add_task(tasks, title, description, due_date)
-            print(result)
-
-        elif choice == 2:
-            if len(tasks) == 0:
-                print("No tasks available")
+        elif choice == "2":
+            try:
+                task_id = int(input("Enter task ID: "))
+            except ValueError:
+                print("Invalid task ID")
                 continue
 
-            try:
-                index = int(input("Enter task index: "))
-                result = mark_task_as_complete(tasks, index)
-                print(result)
-            except ValueError:
-                print("Invalid input")
-
-        elif choice == 3:
-            result = view_pending_tasks(tasks)
-
-            if result == "No pending tasks":
-                print(result)
+            if validate_task_id(task_id, tasks):
+                print(mark_task_complete(tasks, task_id))
             else:
-                for title in result:
-                    print(title)
+                print("Invalid task ID")
 
-        elif choice == 4:
-            progress = calculate_progress(tasks)
-            print(f"Progress: {progress:.2f}%")
+        elif choice == "3":
+            pending = get_pending_tasks(tasks)
 
-        elif choice == 5:
-            print("Exiting program...")
+            if len(pending) == 0:
+                print("No pending tasks")
+            else:
+                for i, task in enumerate(tasks):
+                    if not task["completed"]:
+                        print(f"{i}. {task['name']}")
+
+        elif choice == "4":
+            completed = get_completed_tasks(tasks)
+
+            if len(completed) == 0:
+                print("No completed tasks")
+            else:
+                for i, task in enumerate(tasks):
+                    if task["completed"]:
+                        print(f"{i}. {task['name']}")
+
+        elif choice == "5":
+            print("Goodbye!")
             break
 
         else:
